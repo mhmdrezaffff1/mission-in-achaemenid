@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#11131b"><title>Mission in Achaemenid</title>
+<style>
+:root{--gold:#e7bd63;--gold2:#8d5d22;--ink:#11131b;--panel:rgba(17,19,27,.91);--red:#7e211d}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#10131a;color:#f8e9c4;font-family:Georgia,serif;touch-action:none}
+button{font:700 clamp(12px,1.65vw,20px) Georgia,serif;color:#f7e7bd;background:linear-gradient(180deg,#49331e,#17151a);border:2px solid var(--gold);border-radius:12px;padding:10px 18px;box-shadow:0 3px 0 #5c3c1b, inset 0 0 12px #a5793840;cursor:pointer}
+button:active{transform:translateY(2px);filter:brightness(1.25)}
+#app{position:relative;width:100vw;height:100dvh;overflow:hidden;background:radial-gradient(ellipse at 50% 20%,#49556b,#171923 70%)}
+.screen{position:absolute;inset:0;display:none;overflow:auto;background:linear-gradient(90deg,#090b10e8,#151720d9),url('title_art.png') center/cover}
+.screen.active{display:flex}
+#home{align-items:center;justify-content:center}
+.panel{background:var(--panel);border:2px solid var(--gold2);box-shadow:0 0 0 2px #e4bb5a55,inset 0 0 30px #c38d3020;border-radius:16px;padding:clamp(12px,2vw,26px)}
+.homegrid{width:min(96vw,1200px);height:min(92vh,680px);display:grid;grid-template-columns: minmax(190px,28%) 1fr minmax(180px,26%);gap:14px;align-items:center}
+.brand{text-align:center;align-self:start;padding-top:5vh}.brand h1{font-size:clamp(25px,4vw,54px);color:#f5cf77;text-shadow:0 3px 10px #000;margin:0}.brand h2{font-size:clamp(13px,1.8vw,22px);margin:5px 0;color:#f7e9c9}
+.profile{display:flex;align-items:center;gap:10px;margin-bottom:16px}.avatar{width:clamp(54px,8vw,92px);height:clamp(54px,8vw,92px);border-radius:50%;border:3px solid var(--gold);object-fit:cover}.profile b{font-size:clamp(14px,1.8vw,22px)}.muted{color:#c6b48c;font-size:clamp(11px,1.3vw,15px)}
+.menu{display:flex;flex-direction:column;gap:12px}.menu button{width:100%;min-height:48px}.mainbtn{background:linear-gradient(#8d281e,#4b1515);font-size:clamp(16px,2vw,24px);padding:16px}
+.centerart{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}.emblem{font-size:clamp(40px,7vw,80px);color:var(--gold);text-shadow:0 4px 15px #000}.tag{letter-spacing:.22em;color:#e5c27b;font-size:clamp(10px,1.2vw,14px)}
+#game{background:#10141a;align-items:stretch;justify-content:stretch;overflow:hidden}
+#gameCanvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hud{position:absolute;top:10px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;text-shadow:0 2px 4px #000;font: bold clamp(12px,1.5vw,18px Georgia,serif)}
+.hudbox{background:#10131bdc;border:1px solid #c69b50;border-radius:10px;padding:7px 12px}.hud button{pointer-events:auto}
+.controls{position:absolute;bottom:2vh;left:2vw;right:2vw;display:flex;justify-content:space-between;align-items:end;pointer-events:none}
+.pad{display:grid;grid-template-columns:repeat(3,clamp(38px,6vw,66px));grid-template-rows:repeat(2,clamp(38px,6vw,66px));gap:4px;pointer-events:auto}
+.pad button,.actions button{padding:0;min-width:0;min-height:0;border-radius:50%;font-family:Arial;font-size:clamp(18px,3vw,30px);background:#191a20d9}
+.pad .up{grid-column:2}.pad .left{grid-column:1;grid-row:2}.pad .down{grid-column:2;grid-row:2}.pad .right{grid-column:3;grid-row:2}
+.actions{display:flex;gap:10px;pointer-events:auto}.actions button{width:clamp(56px,8vw,92px);height:clamp(56px,8vw,92px);background:radial-gradient(#9b5b23,#331b14);font-size:clamp(20px,3vw,34px)}
+.modal{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#0009;padding:12px}.modal.show{display:flex}.modalbox{width:min(90vw,700px);max-height:88vh;overflow:auto}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.item{flex:1;min-width:130px;border:1px solid #88632d;background:#201d1b;border-radius:12px;padding:12px;margin:5px}.item h3{margin:0 0 7px;color:#f2ce7e}.item p{color:#c9b991;font-size:13px}.item button{width:100%}
+input[type=range]{accent-color:#e4b85d;width:150px}.setting{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid #59472c}
+#toast{position:absolute;left:50%;top:16%;transform:translateX(-50%);background:#201a12;border:1px solid var(--gold);padding:10px 18px;border-radius:12px;display:none;z-index:20}
+@media(max-height:430px){.homegrid{height:96vh;gap:8px}.panel{padding:9px}.menu{gap:6px}.menu button{min-height:37px;padding:6px}.brand{padding-top:1vh}.controls{bottom:1vh}}
+</style></head>
+<body><div id="app">
+<section id="home" class="screen active"><div class="homegrid">
+<div class="panel">
+ <div class="profile"><img class="avatar" src="cyrus_profile.png"><div><b>AI MHMD REZA</b><div class="muted">Persian Warrior • Lv. <span id="level">1</span></div><div class="muted">XP <span id="xp">0</span> / 100</div></div></div>
+ <div class="muted">GOLD COINS</div><h2 style="color:#f4ce72;margin:4px 0 18px">◉ <span id="coins">0</span></h2>
+ <div class="menu"><button onclick="openScreen('shop')">⚒ SHOP</button><button onclick="openScreen('custom')">♜ CUSTOMIZATION</button><button onclick="openScreen('missions')">✦ MISSIONS</button></div>
+</div>
+<div class="centerart"><div class="emblem">𓃭 ✧</div><div class="brand"><h1>AI MHMD REZA</h1><h2>MISSION IN ACHAEMENID</h2><div class="tag">A LEGENDARY PERSIAN ADVENTURE</div></div><div style="height:25px"></div><button class="mainbtn" onclick="startMission()">▶ START GAME</button><div class="muted" style="margin-top:12px">Explore • Fight • Collect • Upgrade</div></div>
+<div class="panel"><div class="menu"><button onclick="openScreen('settings')">⚙ SETTINGS</button><button onclick="showAbout()">ⓘ ABOUT</button><button onclick="exitGame()">⏻ EXIT</button></div><div style="margin-top:20px;text-align:center" class="muted">CHAPTER I • v1.3.0</div></div>
+</div></section>
+<section id="game" class="screen"><canvas id="gameCanvas"></canvas>
+<div class="hud"><div class="hudbox">❤️ <span id="hp">100</span>%<br>✦ <span id="missionName">The Lost Seal</span></div><div class="hudbox" id="objectiveBox">COINS: <span id="gameCoins">0</span> / <span id="goal">5</span><div id="bossHud" style="display:none;margin-top:6px;min-width:180px">THE IMMORTAL GUARDIAN<div style="height:9px;background:#3a1515;border:1px solid #d5a24e;border-radius:8px;overflow:hidden"><div id="bossBar" style="height:100%;width:100%;background:linear-gradient(90deg,#9b1717,#ed5533)"></div></div><small id="bossPhase">PHASE I • AWAKENING</small></div></div><button onclick="pauseGame()">Ⅱ</button></div>
+<div class="controls" id="controls"><div class="pad" id="pad"><button class="up" data-dir="up">▲</button><button class="left" data-dir="left">◀</button><button class="down" data-dir="down">▼</button><button class="right" data-dir="right">▶</button></div><div class="actions"><button id="attack">⚔</button><button id="interact">✦</button></div></div>
+</section>
+<section id="missions" class="screen"><div class="panel modalbox" style="margin:auto"><h1>MISSION SELECT</h1><div id="missionCards" class="row"></div><button onclick="openScreen('home')">BACK</button></div></section>
+<section id="shop" class="screen"><div class="panel modalbox" style="margin:auto"><h1>ROYAL MARKET • <span id="shopCoins">0</span> GOLD</h1><div id="shopItems" class="row"></div><button onclick="openScreen('home')">BACK</button></div></section>
+<section id="custom" class="screen"><div class="panel modalbox" style="margin:auto"><h1>CHARACTER CUSTOMIZATION</h1><div class="row"><img class="avatar" src="cyrus_profile.png"><div><b>AI MHMD REZA</b><p class="muted">Equipped outfit: <span id="outfitName">Royal Guard</span><br>Equipped sword: <span id="swordName">Bronze Blade</span></p></div></div><div id="ownedItems" class="row"></div><button onclick="openScreen('home')">BACK</button></div></section>
+<section id="ending" class="screen"><div class="panel modalbox" style="margin:auto;text-align:center"><div class="emblem">𓃭 ✧</div><h1>CHAPTER I COMPLETE</h1><h2 style="color:#e7bd63">THE CURSE OF IMMORTALITY</h2><p id="endingText" style="line-height:1.8;color:#f1dfb8">The Guardian kneels. The curse is broken.</p><h2 style="letter-spacing:.25em;color:#e7bd63">TO BE CONTINUED...</h2><p class="muted">The story of Achaemenid has only begun.</p><button class="mainbtn" onclick="openScreen('home')">RETURN TO MAIN MENU</button></div></section>
+<section id="settings" class="screen"><div class="panel modalbox" style="margin:auto"><h1>SETTINGS</h1>
+<div class="setting"><span>Music volume</span><input id="musicVol" type="range" min="0" max="100" value="45"><b id="musicVal">45%</b></div>
+<div class="setting"><span>Sound effects</span><input id="sfxVol" type="range" min="0" max="100" value="75"><b id="sfxVal">75%</b></div>
+<div class="setting"><span>Character voice</span><input id="voiceVol" type="range" min="0" max="100" value="65"><b id="voiceVal">65%</b></div>
+<div class="setting"><span>Control layout</span><select id="controlStyle"><option value="0">Classic D-pad</option><option value="1">Large D-pad</option><option value="2">Tap to move</option><option value="3">Compact buttons</option></select></div>
+<div class="setting"><span>Graphics quality</span><select id="quality"><option>High</option><option>Balanced</option><option>Performance</option></select></div>
+<div class="setting"><span>Music / SFX</span><button onclick="toggleMusic()" id="musicToggle">MUSIC: ON</button><button onclick="toggleSfx()" id="sfxToggle">SFX: ON</button></div>
+<button onclick="openScreen('home')">SAVE & BACK</button></div></section>
+<div id="toast"></div>
+<div id="pause" class="modal"><div class="panel modalbox"><h1>PAUSED</h1><div class="row"><button onclick="resumeGame()">RESUME</button><button onclick="openScreen('settings')">SETTINGS</button><button onclick="openScreen('home')">MAIN MENU</button></div></div></div>
+</div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+const missions=[
+ {name:'The Lost Seal',desc:'Recover the royal seal from the ruined garden.',goal:5,reward:120,xp:40},
+ {name:'Guardians of Persepolis',desc:'Defeat the palace guards and collect their tokens.',goal:8,reward:180,xp:60},
+ {name:'The River of Kings',desc:'Cross the royal valley and recover the golden relics.',goal:10,reward:260,xp:90},
+ {name:'The Immortal Guardian',desc:'Enter the hidden chamber beneath Persepolis and face the cursed guardian. Complete Chapter I.',goal:0,reward:600,xp:250,boss:true}
+];
+const catalog=[
+ {id:'tunic_blue',name:'Azure Tunic',type:'outfit',price:100,color:'#285b9c'},
+ {id:'royal_red',name:'Royal Crimson',type:'outfit',price:180,color:'#8b2525'},
+ {id:'gold_armor',name:'Golden Armor',type:'outfit',price:320,color:'#b78a32'},
+ {id:'iron_blade',name:'Iron Sword',type:'sword',price:120},
+ {id:'royal_blade',name:'Royal Sword',type:'sword',price:260},
+ {id:'sun_blade',name:'Sunfire Blade',type:'sword',price:450}
+];
+let save=JSON.parse(localStorage.getItem('achaemenidSave')||'null')||{coins:0,xp:0,level:1,owned:['starter_outfit','bronze_blade'],outfit:'starter_outfit',sword:'bronze_blade',done:[]};
+let settings=Object.assign({music:45,sfx:75,voice:65,control:0,quality:'High',musicOn:true,sfxOn:true},JSON.parse(localStorage.getItem('achaemenidSettings')||'{}'));
+let current=0, collected=0, hp=100, running=false, paused=false, player={x:0,y:0,dir:1,attack:0}, enemies=[], pickups=[], particles=[], keys={}, last=0, raf=0, boss=null, bossHitCooldown=0;
+function persist(){localStorage.setItem('achaemenidSave',JSON.stringify(save));updateProfile()}
+function updateProfile(){$('coins').textContent=save.coins;$('shopCoins').textContent=save.coins;$('level').textContent=save.level;$('xp').textContent=save.xp}
+function openScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active');$('pause').classList.remove('show');if(id==='missions')renderMissions();if(id==='shop')renderShop();if(id==='custom')renderCustom();if(id==='settings')syncSettings();if(id==='home'){running=false;cancelAnimationFrame(raf);updateProfile();}}
+window.openScreen=openScreen;
+function toast(t){$('toast').textContent=t;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',1900)}
+window.showPauseMenu=()=>pauseGame();
+function startMission(index){if(Number.isInteger(index))current=index;collected=0;hp=100;player={x:120,y:0,dir:1,attack:0};enemies=[];pickups=[];particles=[];boss=null;bossHitCooldown=0;for(let i=0;i<missions[current].goal;i++)pickups.push({x:240+i*100,y:0,spin:Math.random()*6});if(missions[current].boss){boss={x:760,hp:240,maxHp:240,phase:1,attackTimer:2.5,alive:true};$('bossHud').style.display='block';$('objectiveBox').firstChild.nodeValue='BOSS BATTLE ';$('goal').textContent='';}else{for(let i=0;i<3+current;i++)enemies.push({x:430+i*145,y:0,hp:1,alive:true,walk:Math.random()*5});$('bossHud').style.display='none';$('objectiveBox').firstChild.nodeValue='COINS: ';} $('missionName').textContent=missions[current].name;$('gameCoins').textContent=collected;$('hp').textContent=hp;openScreen('game');running=true;paused=false;last=0;raf=requestAnimationFrame(loop)}
+window.startMission=()=>startMission(current);
+function renderMissions(){$('missionCards').innerHTML='';missions.forEach((m,i)=>{let locked=i>0&&!save.done.includes(i-1);let d=document.createElement('div');d.className='item';d.innerHTML=`<h3>${i===3?'CHAPTER I BOSS':(i+1)+'. '+m.name}</h3><p>${m.desc}</p><p>Reward: ${m.reward} gold • ${m.xp} XP</p><button ${locked?'disabled':''}>${locked?'LOCKED':(i===3?'ENTER FINAL BATTLE':'PLAY MISSION')}</button>`;d.querySelector('button').onclick=()=>startMission(i);$('missionCards').appendChild(d)})}
+function renderShop(){$('shopItems').innerHTML='';catalog.forEach(it=>{let owned=save.owned.includes(it.id);let d=document.createElement('div');d.className='item';d.innerHTML=`<h3>${it.name}</h3><p>${it.type.toUpperCase()} • ${it.price} gold</p><button>${owned?'OWNED':'BUY'}</button>`;d.querySelector('button').disabled=owned;d.querySelector('button').onclick=()=>{if(save.coins<it.price){toast('Not enough gold!');return}save.coins-=it.price;save.owned.push(it.id);persist();renderShop();};$('shopItems').appendChild(d)})}
+function renderCustom(){$('ownedItems').innerHTML='';let owned=catalog.filter(i=>save.owned.includes(i.id));owned.forEach(it=>{let d=document.createElement('div');d.className='item';d.innerHTML=`<h3>${it.name}</h3><p>${it.type}</p><button>EQUIP</button>`;d.querySelector('button').onclick=()=>{save[it.type]=it.id;persist();renderCustom()};$('ownedItems').appendChild(d)});let o=catalog.find(i=>i.id===save.outfit);let sw=catalog.find(i=>i.id===save.sword);$('outfitName').textContent=o?o.name:'Royal Guard';$('swordName').textContent=sw?sw.name:'Bronze Blade'}
+function syncSettings(){['music','sfx','voice'].forEach(k=>{$(k+'Vol').value=settings[k];$(k+'Val').textContent=settings[k]+'%'});$('controlStyle').value=settings.control;$('quality').value=settings.quality;$('musicToggle').textContent='MUSIC: '+(settings.musicOn?'ON':'OFF');$('sfxToggle').textContent='SFX: '+(settings.sfxOn?'ON':'OFF')}
+['music','sfx','voice'].forEach(k=>{$(k+'Vol').oninput=e=>{settings[k]=+e.target.value;localStorage.setItem('achaemenidSettings',JSON.stringify(settings));$(k+'Val').textContent=settings[k]+'%';if(k==='music')setMusicVolume();}});$('controlStyle').onchange=e=>{settings.control=+e.target.value;localStorage.setItem('achaemenidSettings',JSON.stringify(settings));applyControls()};$('quality').onchange=e=>settings.quality=e.target.value;localStorage.setItem('achaemenidSettings',JSON.stringify(settings));
+window.toggleMusic=()=>{settings.musicOn=!settings.musicOn;syncSettings();if(settings.musicOn)startMusic();else stopMusic()};
+window.toggleSfx=()=>{settings.sfxOn=!settings.sfxOn;syncSettings()};
+function exitGame(){stopMusic();if(window.AndroidBridge&&AndroidBridge.exitApp){AndroidBridge.exitApp()}else{toast('Use your device back or close control to exit.')}}
+window.exitGame=exitGame;
+function showAbout(){toast('An original Persian-inspired adventure • Chapter I')}
+window.showAbout=showAbout;
+function pauseGame(){paused=true;running=false;$('pause').classList.add('show')}
+window.pauseGame=pauseGame;
+function resumeGame(){paused=false;running=true;$('pause').classList.remove('show');last=0;raf=requestAnimationFrame(loop)}
+window.resumeGame=resumeGame;
+function completeMission(){running=false;cancelAnimationFrame(raf);let m=missions[current];save.coins+=m.reward;save.xp+=m.xp;while(save.xp>=100){save.level++;save.xp-=100;toast('LEVEL UP!')}if(!save.done.includes(current))save.done.push(current);if(m.boss){save.chapter1Complete=true;save.guardianAlly=true;}persist();sfx('win');if(m.boss){$('endingText').textContent='The cursed warrior lowers his blade. “At last… one who did not fight for power.” The red fire fades from his eyes. He reveals that something far more dangerous sleeps beneath this land. The Guardian swears to stand beside you.';openScreen('ending')}else{setTimeout(()=>{alert('MISSION COMPLETE!\n+'+m.reward+' GOLD  •  +'+m.xp+' XP');openScreen('home')},180)}}
+function applyControls(){let style=settings.control; $('pad').style.display=style===2?'none':'grid';$('pad').style.gridTemplateColumns=style===1?'repeat(3,clamp(48px,7vw,76px))':'repeat(3,clamp(38px,6vw,66px))';$('pad').style.opacity=style===3?'.78':'1';$('attack').style.width=style===3?'64px':''}
+document.querySelectorAll('[data-dir]').forEach(b=>{let d=b.dataset.dir;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[d]=true});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>keys[d]=false))});
+$('attack').addEventListener('pointerdown',e=>{e.preventDefault();attack()});
+$('interact').addEventListener('pointerdown',e=>{e.preventDefault();toast('Keep exploring the valley!')});
+window.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();if(e.key==='Escape'){pauseGame();return}keys[e.key.toLowerCase()]=true;if(e.code==='Space')attack()});
+window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+$('gameCanvas').addEventListener('pointerdown',e=>{if(settings.control!==2)return;let r=$('gameCanvas').getBoundingClientRect();let x=(e.clientX-r.left)/r.width*960;player.x+=(x-player.x)*.5;});
+function attack(){if(!running||paused||player.attack>0)return;player.attack=.34;sfx('sword');if(boss&&boss.alive&&Math.abs(boss.x-player.x)<145){boss.hp=Math.max(0,boss.hp-12);particles.push({x:boss.x-20+Math.random()*40,y:0,life:1.0,type:'hit'});sfx('enemy');if(boss.hp<=0){boss.alive=false;completeMission();return}let ratio=boss.hp/boss.maxHp;boss.phase=ratio>.66?1:ratio>.33?2:3;$('bossBar').style.width=(ratio*100)+'%';$('bossPhase').textContent=['','PHASE I • AWAKENING','PHASE II • CURSED FURY','PHASE III • IMMORTAL WRATH'][boss.phase];return}let hit=enemies.find(en=>en.alive&&Math.abs(en.x-player.x)<115);if(hit){hit.alive=false;particles.push({x:hit.x,y:0,life:1.0,type:'hit'});sfx('enemy')}}
+function sfx(kind){if(!settings.sfxOn||settings.sfx===0)return;try{let c=audio();let o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);let f=kind==='sword'?420:kind==='enemy'?170:kind==='win'?660:250;o.frequency.setValueAtTime(f,c.currentTime);o.frequency.exponentialRampToValueAtTime(f*.45,c.currentTime+.16);g.gain.setValueAtTime(.0001,c.currentTime);g.gain.exponentialRampToValueAtTime(settings.sfx/100*.13,c.currentTime+.012);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+.2);o.start();o.stop(c.currentTime+.21)}catch(e){}}
+let ac=null,musicTimer=null,step=0;function audio(){if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac}
+const notes=[196,220,261.63,293.66,261.63,220,164.81,196,220,261.63,329.63,293.66,261.63,220,196,164.81];
+function musicNote(){if(!settings.musicOn||settings.music===0)return;let c=audio(),t=c.currentTime,f=notes[step++%notes.length];[f,f*1.5].forEach((hz,i)=>{let o=c.createOscillator(),g=c.createGain();o.type=i?'triangle':'sine';o.frequency.value=hz;o.connect(g);g.connect(c.destination);let v=(settings.music/100)*.035/(i?2.5:1);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.05);g.gain.exponentialRampToValueAtTime(.0001,t+.48);o.start(t);o.stop(t+.5)})}
+function startMusic(){if(!settings.musicOn)return;stopMusic();musicTimer=setInterval(musicNote,500);musicNote()}
+function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null}}
+function setMusicVolume(){if(settings.music===0)stopMusic();else if(settings.musicOn&&!musicTimer)startMusic()}
+document.addEventListener('pointerdown',()=>{if(settings.musicOn&&!musicTimer)startMusic()},{once:true});
+const canvas=$('gameCanvas'),ctx=canvas.getContext('2d');let W=960,H=540;
+function resize(){let dpr=Math.min(devicePixelRatio||1,settings.quality==='Performance'?1:1.6);canvas.width=Math.floor(innerWidth*dpr);canvas.height=Math.floor(innerHeight*dpr);W=960;H=540;ctx.setTransform(canvas.width/960,0,0,canvas.height/540,0,0)}window.addEventListener('resize',resize);resize();
+function drawScene(dt){let c=ctx;c.clearRect(0,0,960,540);
+let sky=c.createLinearGradient(0,0,0,540);sky.addColorStop(0,'#5d7894');sky.addColorStop(.55,'#e0a36a');sky.addColorStop(1,'#243b38');c.fillStyle=sky;c.fillRect(0,0,960,540);
+c.fillStyle='#536477';for(let i=0;i<9;i++){let x=i*135-40;c.beginPath();c.moveTo(x,240);c.lineTo(x+65,95+(i%3)*22);c.lineTo(x+155,240);c.fill()}
+c.fillStyle='#263e37';c.fillRect(0,320,960,220);
+c.fillStyle='#b9a17c';c.beginPath();c.moveTo(0,330);c.lineTo(960,330);c.lineTo(760,540);c.lineTo(150,540);c.fill();
+for(let i=0;i<7;i++){let x=i*160+40;c.fillStyle='#746044';c.fillRect(x,195,18,135);c.fillRect(x-9,188,36,12);c.fillRect(x-5,325,28,10);c.fillStyle='#a68b60';c.fillRect(x+4,205,4,110)}
+// river and foliage
+c.fillStyle='#347f91';c.beginPath();c.moveTo(0,390);c.quadraticCurveTo(180,355,340,430);c.quadraticCurveTo(520,510,700,420);c.lineTo(700,540);c.lineTo(0,540);c.fill();
+for(let i=0;i<22;i++){let x=(i*83+((performance.now()/45)%83))%960,y=360+(i*29)%170;c.fillStyle=i%2?'#47734b':'#66834b';c.beginPath();c.arc(x,y,8+(i%4)*2,0,7);c.fill()}
+for(let i=0;i<6;i++){let x=160+i*145; c.fillStyle='#4b3b2b';c.fillRect(x,280,8,50);c.fillStyle='#24513b';c.beginPath();c.arc(x+4,270,24,0,7);c.fill()}
+let px=player.x;let cam=Math.max(0,Math.min(400,px-360));c.save();c.translate(-cam,0);
+pickups.forEach(p=>{p.spin+=dt*3;let w=Math.max(2,Math.abs(Math.cos(p.spin))*12);c.fillStyle='#ffdc62';c.beginPath();c.ellipse(p.x,365,w,13,0,0,7);c.fill();c.fillStyle='#fff0a0';c.beginPath();c.ellipse(p.x-2,360,w*.45,5,0,0,7);c.fill()});
+enemies.forEach(e=>{if(!e.alive)return;drawPerson(e.x,355,'#742b25',true)});
+if(boss&&boss.alive)drawBoss(boss.x,355,boss.phase);
+drawPerson(player.x,355,'#8a2525',false);
+particles.forEach(p=>{c.globalAlpha=Math.max(0,p.life);c.fillStyle='#ffd66b';c.fillRect(p.x-2,345-p.life*20,5,5);c.globalAlpha=1});
+c.restore();
+c.fillStyle='#201a14';c.fillRect(0,500,960,40);c.fillStyle='#e3bd6c';c.font='15px Georgia';c.fillText('ROYAL VALLEY  •  COLLECT THE GOLDEN RELICS',22,525);
+}
+function drawBoss(x,y,phase){let c=ctx;c.save();c.translate(x,y);let aura=phase===3?'#b82b22':'#671c24';c.globalAlpha=.22;c.fillStyle=aura;c.beginPath();c.ellipse(0,-45,65,75,0,0,Math.PI*2);c.fill();c.globalAlpha=1;c.fillStyle='#111016';c.fillRect(-28,-112,56,95);c.fillStyle='#25232a';c.fillRect(-37,-103,74,25);c.fillRect(-43,-91,18,42);c.fillRect(25,-91,18,42);c.fillStyle='#08090d';c.beginPath();c.arc(0,-126,24,0,Math.PI*2);c.fill();c.fillStyle=phase===3?'#ff3b18':'#e52d20';c.fillRect(-14,-132,8,5);c.fillRect(6,-132,8,5);c.strokeStyle='#09090d';c.lineWidth=12;c.beginPath();c.moveTo(25,-82);c.lineTo(55,-34);c.stroke();c.strokeStyle='#b8a18a';c.lineWidth=5;c.beginPath();c.moveTo(55,-34);c.lineTo(75,-150);c.stroke();c.fillStyle='#d5a14f';c.fillRect(-36,-108,72,5);c.restore()}
+function drawPerson(x,y,color,enemy){let c=ctx;c.fillStyle='#15171a';c.beginPath();c.ellipse(x,y+8,17,6,0,0,7);c.fill();c.fillStyle=color;c.fillRect(x-11,y-42,22,36);c.fillStyle='#c38d51';c.beginPath();c.arc(x,y-52,10,0,7);c.fill();c.fillStyle='#d5ad63';c.fillRect(x-12,y-62,24,6);c.fillStyle='#3d2920';c.fillRect(x-9,y-7,7,17);c.fillRect(x+3,y-7,7,17);
+c.strokeStyle='#d8d1b8';c.lineWidth=4;c.beginPath();let swing=player.attack>0?Math.sin((.34-player.attack)/.34*Math.PI)*1.5:0;c.moveTo(x+10,y-35);c.lineTo(x+32+Math.cos(swing)*15,y-52-Math.sin(swing)*22);c.stroke();c.strokeStyle='#bd914a';c.lineWidth=2;c.beginPath();c.moveTo(x+8,y-35);c.lineTo(x+18,y-25);c.stroke()}
+function loop(t){if(!running)return;let dt=Math.min(.04,(t-last)/1000||.016);last=t;
+let speed=210*dt;if(keys.left||keys.a||keys.arrowleft){player.x-=speed;player.dir=-1}if(keys.right||keys.d||keys.arrowright){player.x+=speed;player.dir=1}if(keys.up||keys.w||keys.arrowup){}if(keys.down||keys.s||keys.arrowdown){}player.x=Math.max(40,Math.min(1450,player.x));if(player.attack>0)player.attack=Math.max(0,player.attack-dt);
+pickups=pickups.filter(p=>{if(Math.abs(p.x-player.x)<28){collected++;$('gameCoins').textContent=collected;sfx('coin');return false}return true});
+enemies.forEach(e=>{if(e.alive){e.walk+=dt;if(Math.abs(e.x-player.x)<25&&Math.random()<.006){hp=Math.max(0,hp-8);$('hp').textContent=hp;sfx('player');if(hp<=0){running=false;toast('You were defeated. Try again!');setTimeout(()=>openScreen('home'),1200)}}}});
+particles.forEach(p=>p.life-=dt);particles=particles.filter(p=>p.life>0);drawScene(dt);
+if(boss&&boss.alive){boss.attackTimer-=dt;if(boss.attackTimer<=0&&Math.abs(boss.x-player.x)<210){hp=Math.max(0,hp-(boss.phase===3?18:boss.phase===2?13:9));$('hp').textContent=hp;boss.attackTimer=boss.phase===3?1.15:boss.phase===2?1.6:2.2;sfx('player');if(hp<=0){running=false;toast('The Guardian defeated you. Try again!');setTimeout(()=>openScreen('home'),1200)}}}if(!missions[current].boss&&collected>=missions[current].goal){completeMission();return}raf=requestAnimationFrame(loop)}
+applyControls();updateProfile();renderMissions();renderShop();renderCustom();syncSettings();
+})();
+</script></body></html>
